@@ -10,8 +10,11 @@ from app.features.tasks.schemas import (
 )
 
 router = APIRouter(
-    prefix="/tasks", tags=["Tasks"], dependencies=[Depends(require_role(["user"]))]
+    prefix="/tasks",
+    tags=["Tasks"],
+    dependencies=[Depends(require_role(["user", "admin"]))],
 )
+
 
 @router.get("/", response_model=TaskListResponse)
 async def list_tasks(
