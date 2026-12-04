@@ -17,7 +17,7 @@ class Task(TimestampMixin, Base):
         nullable=False,
     )
 
-    title: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
+    title: Mapped[str] = mapped_column(String(100), nullable=False)
 
     description: Mapped[str] = mapped_column(String(500), nullable=False)
 
