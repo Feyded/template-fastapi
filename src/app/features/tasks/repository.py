@@ -1,25 +1,27 @@
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.features.tasks.model import Task
 
 
 async def get_all(db: AsyncSession, page, limit):
     offset = (page - 1) * limit
-    statement = select(Task).offset(offset).limit(limit)
+    statement = select(Task).options(selectinload(Task.user)).offset(offset).limit(limit)
 
     result = await db.scalars(statement)
 
     return result.all()
 
 
-async def get_by_id(db: AsyncSession, task_id, user_id):
-    statement = select(Task).where(
+async def get_by_id(db: AsyncSession, task_id):
+    query = select(Task).options(selectinload(Task.user)).where(
         Task.id == task_id,
-        Task.user_id == user_id,
     )
 
-    return await db.scalar(statement)
+    result = await db.execute(query)
+
+    return result.scalar_one_or_none()
 
 
 async def create(db: AsyncSession, task: Task):

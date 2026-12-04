@@ -9,6 +9,14 @@ from app.features.tasks.schemas import TaskCreate, TaskUpdate
 async def list_tasks(db: AsyncSession, page, limit):
     return await repository.get_all(db, page, limit)
 
+async def get_task(db: AsyncSession, task_id: int):
+    task = await repository.get_by_id(db, task_id)
+
+    if not task:
+        raise NotFoundError("Task not found")
+
+    return task
+
 async def create_task(
     db: AsyncSession,
     payload: TaskCreate,
