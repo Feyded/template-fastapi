@@ -39,9 +39,8 @@ async def update_task(
     db: AsyncSession,
     task_id,
     payload: TaskUpdate,
-    user_id,
 ):
-    task = await repository.get_by_id(db, task_id, user_id)
+    task = await repository.get_by_id(db, task_id)
 
     if not task:
         raise NotFoundError("Task not found")
@@ -56,8 +55,8 @@ async def update_task(
     return task
 
 
-async def delete_task(db: AsyncSession, task_id, user_id):
-    task = await repository.get_by_id(db, task_id, user_id)
+async def delete_task(db: AsyncSession, task_id):
+    task = await repository.get_by_id(db, task_id)
 
     if not task:
         raise NotFoundError("Task not found")
