@@ -3,14 +3,20 @@ import json
 from redis import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.dependencies.redis import RedisDep
 from app.exceptions import NotFoundError
 from app.features.tasks import repository
 from app.features.tasks.model import Task
 from app.features.tasks.schemas import TaskCreate, TaskResponse, TaskUpdate
 
 
+async def invalidate_task_cache(redis: Redis):
+    await redis.incr("tasks:list:version")
+
+
 async def list_tasks(db: AsyncSession, redis: Redis, page, limit):
-    cache_key = f"tasks:list:page:{page}:limit:{limit}"
+    version = await redis.get("tasks:list:version") or "1"
+    cache_key = f"tasks:list:v{version}:page:{page}:limit:{limit}"
 
     cached = await redis.get(cache_key)
     if cached:
@@ -35,6 +41,7 @@ async def get_task(db: AsyncSession, task_id: int):
 
 async def create_task(
     db: AsyncSession,
+    redis: RedisDep,
     payload: TaskCreate,
     user_id,
 ):
@@ -48,11 +55,14 @@ async def create_task(
 
     await db.commit()
 
+    await invalidate_task_cache(redis)
+
     return task
 
 
 async def update_task(
     db: AsyncSession,
+    redis: RedisDep,
     task_id,
     payload: TaskUpdate,
 ):
@@ -68,10 +78,12 @@ async def update_task(
 
     await db.commit()
 
+    await invalidate_task_cache(redis)
+
     return task
 
 
-async def delete_task(db: AsyncSession, task_id):
+async def delete_task(db: AsyncSession, redis: RedisDep, task_id):
     task = await repository.get_by_id(db, task_id)
 
     if not task:
@@ -80,3 +92,4 @@ async def delete_task(db: AsyncSession, task_id):
     await repository.delete(db, task)
 
     await db.commit()
+    await invalidate_task_cache(redis)
