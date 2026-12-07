@@ -53,8 +53,10 @@ async def delete_task(task_id: int, db: DbSession):
 @router.post(
     "/", response_model=TaskSingleResponse, status_code=status.HTTP_201_CREATED
 )
-async def create_task(payload: TaskCreate, db: DbSession, current_user: CurrentUser):
-    task = await task_service.create_task(db, payload, current_user.id)
+async def create_task(
+    redis: RedisDep, payload: TaskCreate, db: DbSession, current_user: CurrentUser
+):
+    task = await task_service.create_task(db, payload, redis, current_user.id)
 
     return {
         "message": "Task created successfully",
@@ -67,6 +69,7 @@ async def create_task(payload: TaskCreate, db: DbSession, current_user: CurrentU
     response_model=TaskSingleResponse,
 )
 async def update_task(
+    redis: RedisDep,
     task_id: int,
     payload: TaskUpdate,
     db: DbSession,
@@ -75,6 +78,7 @@ async def update_task(
     updated_task = await task_service.update_task(
         db,
         task_id,
+        redis,
         payload,
     )
 

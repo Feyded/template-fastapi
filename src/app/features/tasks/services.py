@@ -3,7 +3,6 @@ import json
 from redis import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.dependencies.redis import RedisDep
 from app.exceptions import NotFoundError
 from app.features.tasks import repository
 from app.features.tasks.model import Task
@@ -41,9 +40,9 @@ async def get_task(db: AsyncSession, task_id: int):
 
 async def create_task(
     db: AsyncSession,
-    redis: RedisDep,
     payload: TaskCreate,
-    user_id,
+    redis: Redis,
+    user_id: int,
 ):
     task = Task(
         title=payload.title,
@@ -62,8 +61,8 @@ async def create_task(
 
 async def update_task(
     db: AsyncSession,
-    redis: RedisDep,
-    task_id,
+    task_id: int,
+    redis: Redis,
     payload: TaskUpdate,
 ):
     task = await repository.get_by_id(db, task_id)
@@ -83,7 +82,7 @@ async def update_task(
     return task
 
 
-async def delete_task(db: AsyncSession, redis: RedisDep, task_id):
+async def delete_task(db: AsyncSession, redis: Redis, task_id):
     task = await repository.get_by_id(db, task_id)
 
     if not task:
