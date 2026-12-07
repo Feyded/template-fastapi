@@ -8,11 +8,13 @@ class Settings(BaseSettings):
     secret_key: str
     database_url: str
     sync_database_url: str
+    redis_url: str
     cookie_secure: bool = True
 
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
+        extra="ignore",
     )
 
 

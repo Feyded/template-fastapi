@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Query, status
 
-from app.dependencies import DbSession
+from app.dependencies.database import DbSession
 from app.features.users import services as user_service
 from app.features.users.schemas import (
     UserCreate,
