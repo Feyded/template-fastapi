@@ -2,16 +2,14 @@ from typing import Annotated
 
 import jwt
 from fastapi import Depends
-from jwt.exceptions import InvalidTokenError
-from sqlalchemy.ext.asyncio import AsyncSession
+from jwt import InvalidTokenError
 
-from app.core.database import get_db
 from app.core.security import ALGORITHM, AccessToken
 from app.core.settings import settings
-from app.exceptions import ForbiddenError, UnauthorizedError
+from app.dependencies.database import DbSession
+from app.exceptions import UnauthorizedError
 from app.features.users.model import User
 
-DbSession = Annotated[AsyncSession, Depends(get_db)]
 
 async def get_current_user(
     token: AccessToken,
@@ -44,15 +42,3 @@ async def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
-
-
-def require_role(allowed_roles: list[str]):
-    def role_checker(
-        current_user: CurrentUser,
-    ) -> User:
-        if current_user.role not in allowed_roles:
-            raise ForbiddenError("You do not have permission to access this resource")
-
-        return current_user
-
-    return role_checker

@@ -1,13 +1,28 @@
+import json
+
+from redis import Redis
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.exceptions import NotFoundError
 from app.features.tasks import repository
 from app.features.tasks.model import Task
-from app.features.tasks.schemas import TaskCreate, TaskUpdate
+from app.features.tasks.schemas import TaskCreate, TaskResponse, TaskUpdate
 
 
-async def list_tasks(db: AsyncSession, page, limit):
-    return await repository.get_all(db, page, limit)
+async def list_tasks(db: AsyncSession, redis: Redis, page, limit):
+    cache_key = f"tasks:list:page:{page}:limit:{limit}"
+
+    cached = await redis.get(cache_key)
+    if cached:
+        return json.loads(cached)
+
+    tasks = await repository.get_all(db, page, limit)
+
+    data = [TaskResponse.model_validate(task).model_dump() for task in tasks]
+    await redis.set(cache_key, json.dumps(data, default=str), 3600)
+
+    return tasks
+
 
 async def get_task(db: AsyncSession, task_id: int):
     task = await repository.get_by_id(db, task_id)
@@ -16,6 +31,7 @@ async def get_task(db: AsyncSession, task_id: int):
         raise NotFoundError("Task not found")
 
     return task
+
 
 async def create_task(
     db: AsyncSession,

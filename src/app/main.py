@@ -1,3 +1,5 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi.errors import RateLimitExceeded
@@ -10,8 +12,22 @@ from app.exceptions import AppError
 from app.features.auth.router import router as auth_router
 from app.features.tasks.router import router as task_router
 from app.features.users.router import router as user_router
+from app.integrations.redis.client import redis_client
 
-app = FastAPI(title="FastAPI Template")
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    app.state.redis = redis_client
+
+    yield
+
+    await redis_client.close()
+
+
+app = FastAPI(
+    title="FastAPI Template",
+    lifespan=lifespan,
+)
 
 app.state.limiter = limiter
 

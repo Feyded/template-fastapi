@@ -1,6 +1,9 @@
 from fastapi import APIRouter, Depends, Query, Response, status
 
-from app.dependencies import CurrentUser, DbSession, require_role
+from app.dependencies.authentication import CurrentUser
+from app.dependencies.authorization import require_role
+from app.dependencies.database import DbSession
+from app.dependencies.redis import RedisDep
 from app.features.tasks import services as task_service
 from app.features.tasks.schemas import (
     TaskCreate,
@@ -18,11 +21,12 @@ router = APIRouter(
 
 @router.get("/", response_model=TaskListResponse)
 async def list_tasks(
+    redis: RedisDep,
     db: DbSession,
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=10, ge=1, le=100),
 ):
-    tasks = await task_service.list_tasks(db, page, limit)
+    tasks = await task_service.list_tasks(db, redis, page, limit)
     return {"message": "Tasks retrieved successfully", "data": tasks}
 
 
