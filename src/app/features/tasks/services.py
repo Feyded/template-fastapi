@@ -7,6 +7,7 @@ from app.exceptions import NotFoundError
 from app.features.tasks import repository
 from app.features.tasks.model import Task
 from app.features.tasks.schemas import TaskCreate, TaskResponse, TaskUpdate
+from app.features.tasks.tasks import send_notification
 
 
 async def invalidate_task_cache(redis: Redis):
@@ -55,6 +56,7 @@ async def create_task(
     await db.commit()
 
     await invalidate_task_cache(redis)
+    send_notification.delay(user_id, f"Task created: {task.title}")
 
     return task
 

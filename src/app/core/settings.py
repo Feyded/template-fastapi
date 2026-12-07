@@ -9,6 +9,8 @@ class Settings(BaseSettings):
     database_url: str
     sync_database_url: str
     redis_url: str
+    celery_broker_url: str
+    celery_result_backend: str
     cookie_secure: bool = True
 
     model_config = SettingsConfigDict(
