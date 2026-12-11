@@ -6,6 +6,7 @@ from slowapi.errors import RateLimitExceeded
 from slowapi.extension import _rate_limit_exceeded_handler
 from slowapi.middleware import SlowAPIMiddleware
 
+from app.core.logging import setup_logging
 from app.core.rate_limiter import limiter
 from app.core.settings import settings
 from app.exception_handlers import app_error_handler
@@ -24,6 +25,8 @@ async def lifespan(app: FastAPI):
 
     await redis_client.close()
 
+
+setup_logging()
 
 is_production = settings.app_env == "production"
 
