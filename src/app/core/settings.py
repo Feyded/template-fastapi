@@ -1,10 +1,11 @@
 from functools import lru_cache
+from typing import Literal
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    app_env: str
+    app_env: Literal["development", "testing", "production"] = "development"
     secret_key: str
     database_url: str
     sync_database_url: str
