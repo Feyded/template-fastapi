@@ -1,3 +1,5 @@
+import logging
+
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.security import hash_password
@@ -6,12 +8,15 @@ from app.features.users import repository
 from app.features.users.model import User
 from app.features.users.schemas import UserCreate
 
+logger = logging.getLogger(__name__)
+
 
 async def list_users(
     db: AsyncSession,
     page: int = 1,
     limit: int = 10,
 ) -> list[User]:
+    logger.info("Fetching users from the database.")
     return await repository.get_all(db, page, limit)
 
 
