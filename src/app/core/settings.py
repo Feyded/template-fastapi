@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,7 +10,6 @@ class Settings(BaseSettings):
     log_level: str = "INFO"
     secret_key: str
     database_url: str
-    sync_database_url: str
     redis_url: str
     celery_broker_url: str
     celery_result_backend: str
@@ -20,6 +20,14 @@ class Settings(BaseSettings):
         env_file_encoding="utf-8",
         extra="ignore",
     )
+
+    @computed_field
+    @property
+    def sync_database_url(self) -> str:
+        return self.database_url.replace(
+            "postgresql+asyncpg://",
+            "postgresql+psycopg://",
+        )
 
 
 @lru_cache
